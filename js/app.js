@@ -382,6 +382,10 @@ function calc() {
   } else if (typical.projectedNa < 135) {
     bx.append(banner('alert', 'Blood sodium may fall', 'At this drinking rate, blood sodium is projected to fall to about ' + typical.projectedNa.toFixed(0) + ' mmol/L for typical sweat sodium. Drink less or add sodium.'));
   }
+  if (mins > 120 && sw.lh > 1.2) {   // ACSM/AND/DC 2016 trigger: over ~2 h and sweat over ~1.2 L/h
+    bx.append(banner('info', 'Guidelines: consider sodium',
+      'Sports nutrition guidelines suggest sodium for efforts over about 2 hours with sweat over about 1.2 L/hr, especially if your sweat is salty, even when blood sodium is projected to hold. No amount is specified, and the few trials (all at high risk of bias) show little or no performance benefit. Reasonable if you tolerate it, not essential.'));
+  }
   if (f.noPlanNeeded && mins >= 45) {
     bx.append(banner('info', 'No fixed drinking plan needed',
       'Projected water loss stays within 2% of body mass, the stricter end of the 2 to 3% range. Drink to thirst. Sustained intake above your sweat rate, particularly of plain water, is the mechanism behind exercise-associated hyponatraemia.'));

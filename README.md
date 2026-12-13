@@ -90,7 +90,7 @@ plasma Na (mmol/L) = 1.03 × (exchangeable Na + exchangeable K) / total body wat
 
 The starting plasma sodium is taken as 140 mmol/L, total body water as 60% (or 52%) of body mass, and sweat potassium as 5 mmol/L. The calculator shows four sweat sodium bands, 20, 40, 60 and 80 mmol/L, because whole-body sweat sodium ranges from about 11 to 87 mmol/L between athletes (McCubbin et al. 2020) and only a sweat test gives your own value. For each band it shows the sodium needed to hold plasma sodium at 140 mmol/L and the projected finish value with the sodium you plan to take.
 
-The equation's average error for post-run serum sodium was about 0.2 mmol/L when runners held or lost body mass, and larger when they gained mass by over-drinking (Baker et al. 2008). McCubbin (2023) used the same approach to show that sweat sodium replacement is unnecessary in realistic marathon scenarios and matters mainly in very long events with high sweat sodium and high fluid replacement. Over-drinking, not sodium loss, is the usual cause of exercise-associated hyponatraemia. Sodium in drinks and gels is still useful for taste, thirst and gut comfort.
+The equation's average error for post-run serum sodium was about 0.2 mmol/L when runners held or lost body mass, and larger when they gained mass by over-drinking (Baker et al. 2008). McCubbin (2023) used the same approach to show that sweat sodium replacement is unnecessary in realistic marathon scenarios and matters mainly in very long events with high sweat sodium and high fluid replacement. For efforts over about 2 hours with sweat over about 1.2 L/h, the calculator also shows the guideline suggestion to consider sodium (Thomas et al. 2016), noting that performance trials are few and at high risk of bias (McCubbin and Costa 2018). Over-drinking, not sodium loss, is the usual cause of exercise-associated hyponatraemia. Sodium in drinks and gels is still useful for taste, thirst and gut comfort.
 
 ### Carbohydrate
 
@@ -334,11 +334,13 @@ When you change the model, bump `MODEL_VERSION` in `js/model.js` and the cache n
 13. Jay O, Périard JD, Clark B, et al. Whole-body sweat rate prediction: outdoor running and cycling exercise. J Appl Physiol 2024;136:1478–1487.
 14. Margaria R, Cerretelli P, Aghemo P, Sassi G. Energy cost of running. J Appl Physiol 1963;18:367–370.
 15. McCubbin AJ, Allanson BA, Caldwell Odgers JN, et al. Sports Dietitians Australia position statement: nutrition for exercise in hot environments. Int J Sport Nutr Exerc Metab 2020;30:83–98.
-16. McCubbin AJ. Modelling sodium requirements of athletes across a variety of exercise scenarios: identifying when to test and target, or season to taste. Eur J Sport Sci 2023;23:992–1000.
-17. Mitchell D. Convective heat transfer from man and other animals. In: Monteith JL, Mount LE, eds. Heat loss from animals and man. London: Butterworths; 1974.
-18. Nguyen MK, Kurtz I. Determinants of plasma water sodium concentration as reflected in the Edelman equation: role of osmotic and Gibbs-Donnan equilibrium. Am J Physiol Renal Physiol 2004;286:F828–F837.
-19. Nielsen B, Kassow K, Aschengreen FE. Heat balance during exercise in the sun. Eur J Appl Physiol 1988;58:189–196.
-20. Otani H, Kaya M, Tamaki A, Watson P, Maughan RJ. Effects of solar radiation on endurance exercise capacity in a hot environment. Eur J Appl Physiol 2016;116:769–779.
+16. McCubbin AJ, Costa RJS. Impact of sodium ingestion during exercise on endurance performance: a systematic review. Int J Sports Sci 2018;8:97–107.
+17. McCubbin AJ. Modelling sodium requirements of athletes across a variety of exercise scenarios: identifying when to test and target, or season to taste. Eur J Sport Sci 2023;23:992–1000.
+18. Mitchell D. Convective heat transfer from man and other animals. In: Monteith JL, Mount LE, eds. Heat loss from animals and man. London: Butterworths; 1974.
+19. Nguyen MK, Kurtz I. Determinants of plasma water sodium concentration as reflected in the Edelman equation: role of osmotic and Gibbs-Donnan equilibrium. Am J Physiol Renal Physiol 2004;286:F828–F837.
+20. Nielsen B, Kassow K, Aschengreen FE. Heat balance during exercise in the sun. Eur J Appl Physiol 1988;58:189–196.
+21. Otani H, Kaya M, Tamaki A, Watson P, Maughan RJ. Effects of solar radiation on endurance exercise capacity in a hot environment. Eur J Appl Physiol 2016;116:769–779.
+22. Thomas DT, Erdman KA, Burke LM. American College of Sports Medicine joint position statement: nutrition and athletic performance. Med Sci Sports Exerc 2016;48:543–568.
 
 ## Disclaimer
 
