@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en-AU" data-theme="auto">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Sweat, fluid, carbohydrate and sodium planner for distance runners. Runs in your browser.">
+<title>Run intake</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/styles.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div>
+    <h1>Run intake</h1>
+    <p class="sub">Sweat, fluid, carbohydrate and sodium planning for distance running. The calculations run in your browser.</p>
+  </div>
+  <div class="head-btns">
+    <a class="chip" id="calChip" href="#calibration">No calibration</a>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="Change colour theme">Auto</button>
+  </div>
+</header>
+
+<div id="errBox" role="alert"></div>
+
+<!-- ============ INPUTS ============ -->
+<section class="card" aria-labelledby="h-run">
+  <h2 id="h-run">Your run</h2>
+
+  <div class="grid g3 field">
+    <div>
+      <label for="mass">Body mass (kg)</label>
+      <input type="number" id="mass" value="70" min="35" max="200" step="0.5" inputmode="decimal">
+    </div>
+    <div>
+      <label for="height">Height (cm)</label>
+      <input type="number" id="height" value="175" min="120" max="230" step="1" inputmode="numeric">
+    </div>
+    <div>
+      <label for="bodyWater">Body water</label>
+      <select id="bodyWater">
+        <option value="0.6">About 60% (typical for men)</option>
+        <option value="0.52">About 52% (typical for women)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="grid g2 field">
+    <div>
+      <label for="distSel">Distance preset</label>
+      <select id="distSel">
+        <option value="">Custom</option>
+        <option value="5">5 km</option>
+        <option value="10">10 km</option>
+        <option value="15">15 km</option>
+        <option value="21.1">21.1 km, half marathon</option>
+        <option value="23">23 km</option>
+        <option value="30">30 km</option>
+        <option value="42.2">42.2 km, marathon</option>
+      </select>
+    </div>
+    <div>
+      <label for="dist">Distance (km)</label>
+      <input type="number" id="dist" value="21.1" min="1" max="100" step="0.1" inputmode="decimal">
+    </div>
+  </div>
+
+  <div class="grid g2 field">
+    <div>
+      <label for="paceSel">Pace preset</label>
+      <select id="paceSel"><option value="">Custom</option></select>
+    </div>
+    <div>
+      <label for="paceMin">Pace (min : sec per km)</label>
+      <div class="pace-row">
+        <input type="number" id="paceMin" value="5" min="2" max="12" step="1" inputmode="numeric" aria-label="Pace minutes per km">
+        <span class="colon">:</span>
+        <input type="number" id="paceSec" value="30" min="0" max="59" step="1" inputmode="numeric" aria-label="Pace seconds per km">
+      </div>
+    </div>
+  </div>
+  <p class="hint" id="durLine">Duration: &ndash;</p>
+
+  <div class="field">
+    <span class="label" id="kitLabel">What you will wear</span>
+    <div class="pills" id="kitPills" role="group" aria-labelledby="kitLabel">
+      <button type="button" class="pill" data-kit="light" aria-pressed="true">Singlet or crop, shorts</button>
+      <button type="button" class="pill" data-kit="tee" aria-pressed="false">T-shirt, shorts</button>
+      <button type="button" class="pill" data-kit="long" aria-pressed="false">Long sleeves, tights</button>
+    </div>
+  </div>
+</section>
+
+<section class="card" aria-labelledby="h-cond">
+  <h2 id="h-cond">Conditions</h2>
+
+  <div class="field">
+    <span class="label" id="presetLabel">Weather preset</span>
+    <div class="pills" id="tempPills" role="group" aria-labelledby="presetLabel">
+      <button type="button" class="pill" data-temp="12" data-dp="6">Cool 12&deg;C</button>
+      <button type="button" class="pill" data-temp="16" data-dp="9">Mild 16&deg;C</button>
+      <button type="button" class="pill" data-temp="22" data-dp="13">Warm 22&deg;C</button>
+      <button type="button" class="pill" data-temp="28" data-dp="17">Hot 28&deg;C</button>
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="temp">Air temperature during the run: <span class="readout" id="tempOut">18&deg;C</span></label>
+    <input type="range" id="temp" min="0" max="40" step="1" value="18">
+    <div class="ticks" aria-hidden="true"><span>0&deg;C</span><span>20&deg;C</span><span>40&deg;C</span></div>
+    <p class="hint">Use the average you expect over the run, not the start temperature.</p>
+  </div>
+
+  <div class="field">
+    <span class="label" id="humLabel">Humidity</span>
+    <div class="pills compact" id="humMode" role="group" aria-labelledby="humLabel">
+      <button type="button" class="pill" data-mode="dp" aria-pressed="true">Dew point (&deg;C)</button>
+      <button type="button" class="pill" data-mode="rh" aria-pressed="false">Relative humidity (%)</button>
+    </div>
+    <input type="number" id="hum" class="mt8" value="10" min="-20" max="40" step="1" inputmode="decimal" aria-labelledby="humLabel" aria-describedby="humHint">
+    <p class="hint" id="humHint">&ndash;</p>
+  </div>
+
+  <div class="field">
+    <span class="label" id="sunLabel">Sun</span>
+    <div class="pills" id="sunPills" role="group" aria-labelledby="sunLabel">
+      <button type="button" class="pill" data-sun="0" aria-pressed="true">None</button>
+      <button type="button" class="pill" data-sun="1" aria-pressed="false">Some</button>
+      <button type="button" class="pill" data-sun="2" aria-pressed="false">Full</button>
+    </div>
+    <p class="hint">None: shade, overcast or dark. Some: early or late sun, or broken cloud. Full: clear sky with the sun well up.</p>
+  </div>
+
+  <div class="field">
+    <label for="wind">Wind (km/h, optional)</label>
+    <input type="number" id="wind" min="0" max="80" step="1" inputmode="decimal" placeholder="Calm or unknown">
+    <p class="hint">Forecast wind speed. Forecasts measure it 10 m up, so the calculator uses 60% of it for running height, and assumes a loop or out-and-back course.</p>
+  </div>
+</section>
+
+<!-- ============ RESULTS ============ -->
+<section class="card" aria-labelledby="h-plan" aria-live="polite">
+  <h2 id="h-plan">Your plan</h2>
+
+  <div class="stats">
+    <div class="stat"><div class="k">Sweat rate</div><div class="v" id="oSweatRate">&ndash;</div><div class="hint" id="oSweatNote">&ndash;</div></div>
+    <div class="stat"><div class="k">Total sweat loss</div><div class="v" id="oSweat">&ndash;</div><div class="hint" id="oSweatSub">&ndash;</div></div>
+    <div class="stat hero"><div class="k">Fluid to drink</div><div class="v" id="oFluid">&ndash;</div><div class="hint" id="oFluidRate">&ndash;</div></div>
+    <div class="stat"><div class="k">Aid station cups (~90 mL each)</div><div class="v" id="oCups">&ndash;</div><div class="hint">pinched V-spout technique</div></div>
+    <div class="stat"><div class="k">Expected scale loss after the run</div><div class="v" id="oScale">&ndash;</div><div class="hint" id="oDeficit">&ndash;</div></div>
+    <div class="stat"><div class="k">Carbohydrate</div><div class="v" id="oCarb">&ndash;</div><div class="hint" id="oCarbRate">&ndash;</div></div>
+    <div class="stat"><div class="k">Sodium</div><div class="v" id="oSodium">&ndash;</div><div class="hint" id="oSodiumRate">&ndash;</div></div>
+  </div>
+
+  <div id="banners"></div>
+
+  <details class="inner" id="fineTune">
+    <summary>Planned drinking and sodium detail</summary>
+    <div class="details-body">
+      <div class="grid g2 field">
+        <div>
+          <label for="planned">I plan to drink (mL per hour, optional)</label>
+          <input type="number" id="planned" min="0" max="2000" step="50" inputmode="numeric" placeholder="Use the recommendation">
+          <p class="hint">Checks your own plan: water deficit, scale loss and blood sodium.</p>
+        </div>
+        <div>
+          <label for="gut">Gut ceiling</label>
+          <select id="gut">
+            <option value="0.75">750 mL/hr (default)</option>
+            <option value="1.0">1000 mL/hr (practised in training)</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid g2 field">
+        <div>
+          <label for="manualFactor">Personal sweat factor</label>
+          <input type="number" id="manualFactor" value="1.00" min="0.5" max="2" step="0.05" inputmode="decimal">
+          <p class="hint" id="factorHint">Used when no stored calibration is loaded. 1.00 means the population model.</p>
+        </div>
+        <div>
+          <label for="extraNa">Extra sodium on top of gels (mg per hour)</label>
+          <input type="number" id="extraNa" value="0" min="0" max="2000" step="50" inputmode="numeric">
+          <p class="hint">Capsules or sports drink. Used for the blood sodium projection.</p>
+        </div>
+      </div>
+      <p class="hint" id="naIntro">&ndash;</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Sweat sodium</th><th>Lost in sweat</th><th>Needed to hold blood sodium</th><th>Blood sodium at finish</th></tr></thead>
+          <tbody id="naTable"></tbody>
+        </table>
+      </div>
+      <p class="note">Most runners sweat 20 to 60 mmol/L of sodium (about 0.5 to 1.4 g per litre). White salt marks on dark kit suggest the higher bands. Only a sweat test tells you your own value, and it varies day to day.</p>
+    </div>
+  </details>
+
+  <h3>Gel timing</h3>
+  <div id="gelPlan"></div>
+
+  <div class="mt14">
+    <button class="btn" id="copyBtn" type="button">Copy race card to clipboard</button>
+    <p class="hint" id="copyMsg" role="status"></p>
+  </div>
+</section>
+
+<!-- ============ CALIBRATION ============ -->
+<section class="card" id="calibration" aria-labelledby="h-cal">
+  <h2 id="h-cal">Personal calibration</h2>
+  <p class="intro">Weigh yourself before and after training runs. Each weigh-in tells the calculator how your sweat compares with the population model, and the plan adjusts. Records are encrypted on this device and saved in a private GitHub repository that you own.</p>
+  <p class="status" id="calStatus" role="status">&ndash;</p>
+
+  <div id="calOff" class="cal-state hidden">
+    <div class="grid g2">
+      <button class="btn" type="button" id="btnCreate">Set up a new store</button>
+      <button class="btn sec" type="button" id="btnConnect">I have an access key</button>
+    </div>
+    <p class="hint">You need a private GitHub repository and a fine-grained token that can only reach it. <a href="https://github.com/VabHex/run-intake#setting-up-the-encrypted-store" target="_blank" rel="noopener noreferrer">The README</a> explains each step.</p>
+  </div>
+
+  <div id="calLocked" class="cal-state hidden">
+    <form id="unlockForm" class="grid g2" autocomplete="off">
+      <div>
+        <label for="unlockPass">Passphrase</label>
+        <input type="password" id="unlockPass" autocomplete="current-password" required minlength="12">
+      </div>
+      <div class="align-end">
+        <button class="btn" type="submit">Unlock</button>
+      </div>
+      <label class="check"><input type="checkbox" id="unlockStay"> Stay unlocked on this device</label>
+    </form>
+    <div class="row-btns">
+      <button class="btn sec small" type="button" id="btnConnect2">Use a different access key</button>
+      <button class="btn sec small" type="button" id="btnForgetLocked">Forget this device</button>
+    </div>
+  </div>
+
+  <div id="calOn" class="cal-state hidden">
+    <div class="stats">
+      <div class="stat hero"><div class="k">Personal factor for this run</div><div class="v" id="cFactor">&ndash;</div><div class="hint" id="cFactorSub">&ndash;</div></div>
+      <div class="stat"><div class="k">Runs used</div><div class="v" id="cRuns">&ndash;</div><div class="hint" id="cRunsSub">&ndash;</div></div>
+    </div>
+    <label class="check mt8"><input type="checkbox" id="useCal" checked> Use my calibration in the plan</label>
+    <div class="row-btns">
+      <button class="btn small" type="button" id="btnAddRun">Add a weigh-in</button>
+      <button class="btn sec small" type="button" id="btnRefresh">Reload from GitHub</button>
+    </div>
+    <div class="table-wrap">
+      <table class="runs">
+        <thead><tr><th>Date</th><th>Run</th><th>Weather</th><th>Lost + drunk</th><th>Sweat rate: you vs model</th><th>Weight</th><th><span class="sr-only">Actions</span></th></tr></thead>
+        <tbody id="runsBody"></tbody>
+      </table>
+    </div>
+    <p class="hint">Weight shows how much each run counts today: recent runs and runs in conditions like today's count more. Runs shorter than 20 minutes, or with under 0.2 L of sweat, are left out because scale error swamps them.</p>
+    <details class="inner">
+      <summary>Store settings</summary>
+      <div class="details-body">
+        <p class="hint" id="cWhere">&ndash;</p>
+        <div class="row-btns">
+          <button class="btn sec small" type="button" id="btnShowKey">Show my access key</button>
+          <button class="btn sec small" type="button" id="btnToken">Replace token</button>
+          <button class="btn sec small" type="button" id="btnChangePass">Change passphrase</button>
+          <button class="btn sec small" type="button" id="btnLock">Lock</button>
+          <button class="btn sec small danger" type="button" id="btnForget">Forget this device</button>
+        </div>
+      </div>
+    </details>
+  </div>
+  <p class="hint" id="calMsg" role="status"></p>
+</section>
+
+<!-- ============ RECIPE ============ -->
+<details>
+  <summary>DIY sucrose gel recipe (batch scaler)</summary>
+  <div class="details-body">
+    <p class="hint">Sucrose hydrolyses to a 1:1 glucose to fructose ratio, which is what dual-transporter absorption (SGLT1 and GLUT5) wants. One flask yields roughly 95 mL containing about 70 g of carbohydrate.</p>
+    <span class="label mt14" id="batchLabel">Batch size</span>
+    <div class="pills" id="batchPills" role="group" aria-labelledby="batchLabel">
+      <button type="button" class="pill" data-n="1" aria-pressed="true">1 flask</button>
+      <button type="button" class="pill" data-n="2" aria-pressed="false">2 flasks</button>
+      <button type="button" class="pill" data-n="3" aria-pressed="false">3 flasks</button>
+      <button type="button" class="pill" data-n="4" aria-pressed="false">4 flasks</button>
+    </div>
+    <p class="hint">Batch total: <span id="batchCarb">~70 g carbohydrate</span></p>
+    <table>
+      <thead><tr><th>Ingredient</th><th>Amount</th></tr></thead>
+      <tbody>
+        <tr><td>White sugar (sucrose)</td><td class="num" id="rSugar">70 g</td></tr>
+        <tr><td>Water</td><td class="num" id="rWater">45 mL</td></tr>
+        <tr><td>Salt (NaCl)</td><td class="num" id="rSalt">&ndash;</td></tr>
+        <tr><td>Fresh lemon juice</td><td class="num" id="rLemon">10 mL (~1/4 lemon)</td></tr>
+      </tbody>
+    </table>
+    <p class="hint">The salt row follows the sodium converter below.</p>
+
+    <h3>Sodium converter</h3>
+    <div class="grid g2 field">
+      <div>
+        <label for="naIn">Sodium for this batch (mg)</label>
+        <input type="number" id="naIn" value="290" min="0" max="5000" step="10" inputmode="numeric">
+        <p class="hint" id="naDefaultHint">Default for 1 flask: 290 mg. Resets when you change batch size.</p>
+      </div>
+      <div>
+        <label for="saltType">Salt type</label>
+        <select id="saltType">
+          <option value="fine">Fine table salt (~1.2 g/mL)</option>
+          <option value="coarse">Coarse sea or rock salt (~1.0 g/mL)</option>
+          <option value="flaky">Flaky sea salt (~0.6 g/mL)</option>
+        </select>
+        <p class="hint">Sodium per gram is essentially identical across these. Only the spoon volume changes.</p>
+      </div>
+    </div>
+    <div class="subpanel">
+      <div class="stats">
+        <div class="stat"><div class="k">Salt to weigh</div><div class="v" id="naGrams">&ndash;</div><div class="hint">exact, preferred</div></div>
+        <div class="stat"><div class="k">Level spoon measure</div><div class="v" id="naSpoon">&ndash;</div><div class="hint" id="naSpoonNote">&ndash;</div></div>
+        <div class="stat"><div class="k">Sodium in batch</div><div class="v" id="naMmol">&ndash;</div><div class="hint" id="naMg">&ndash;</div></div>
+        <div class="stat"><div class="k">Per flask / per 1/3 dose</div><div class="v" id="naPerFlask">&ndash;</div><div class="hint" id="naConc">&ndash;</div></div>
+      </div>
+      <div id="naBanners"></div>
+      <p class="note" id="naPlanLine">&ndash;</p>
+    </div>
+    <h3>Quick reference</h3>
+    <table>
+      <thead><tr><th>Level measure</th><th>Salt</th><th>Sodium</th></tr></thead>
+      <tbody id="naRefBody"></tbody>
+    </table>
+    <p class="note">Sodium is 39.3% of salt by mass (22.99 / 58.44). 1 g salt = 393 mg sodium = 17.1 mmol. Metric teaspoon = 5 mL. Australian tablespoon = 20 mL, not 15 mL. Spoon figures assume level, unpacked measures and can be out by 10 to 20%. For amounts under 1 g, a 0.01 g jewellery scale is far more reliable than a spoon or a 1 g kitchen scale.</p>
+    <h3>Method</h3>
+    <ol>
+      <li>Combine sugar, water, salt and lemon juice in a small saucepan.</li>
+      <li>Heat gently, stirring, until the sugar has fully dissolved. Do not let it colour.</li>
+      <li>Simmer for 2 minutes. The citric acid partially inverts the sucrose into free glucose and fructose, which is what stops the syrup crystallising back out as it cools.</li>
+      <li>Cool completely to room temperature before filling. Hot syrup will deform a TPU soft flask.</li>
+      <li>Transfer to a 150 mL wide-spout soft flask. Avoid bite valves, they clog at this viscosity.</li>
+      <li>Keeps about 2 weeks refrigerated. If it still crystallises, swap 15 g of the sugar for golden syrup.</li>
+    </ol>
+    <div class="banner info"><strong>Note</strong>This is a concentrated gel, roughly 65 to 70% w/v. It is designed to be swallowed and chased with plain water, never sipped as a drink. Diluting it into a bottle produces a solution well above 8% carbohydrate, which slows gastric emptying and draws water into the gut lumen.</div>
+  </div>
+</details>
+
+<!-- ============ PROTOCOL ============ -->
+<details>
+  <summary>In-run fuelling and race protocol checklist</summary>
+  <div class="details-body">
+    <h3>Timing</h3>
+    <table>
+      <thead><tr><th>When</th><th>Action</th></tr></thead>
+      <tbody>
+        <tr><td class="num">T&minus;2.5 to 3 hr</td><td>High-carbohydrate, low-fibre, low-fat meal. Nothing untested.</td></tr>
+        <tr><td class="num">T&minus;45 to 60 min</td><td>30 g carbohydrate plus 400 mL fluid. Optional caffeine at 3 mg/kg (<span id="caffOut">&ndash;</span> for your body mass).</td></tr>
+        <tr><td class="num">T&minus;30 min</td><td>Stop drinking. Final toilet stop.</td></tr>
+        <tr><td class="num">In run</td><td>Take one third of a flask about 200 m before an aid station or fountain, never after, then chase with plain water.</td></tr>
+      </tbody>
+    </table>
+    <h3>Aid station technique</h3>
+    <ul>
+      <li>Pinch the paper cup rim closed into a narrow V-spout. This is the difference between ingesting 40 mL and 100 mL.</li>
+      <li>Expect 80 to 110 mL per cup with good technique, 120 to 150 mL if you walk through, 40 to 70 mL if you grab and drink at full pace.</li>
+      <li>Practise it once at a park tap before race day.</li>
+      <li>Confirm at the expo which stations carry plain water and which carry sports drink. Race day is not the time to debut an untested product.</li>
+    </ul>
+    <h3>Sequencing rule</h3>
+    <p class="hint">Concentrated carbohydrate sitting undiluted in the stomach is what produces cramping and nausea. Gel first, water within the next 200 m, every time.</p>
+    <h3>Rehearsal</h3>
+    <ul>
+      <li>Run at least two long sessions with the exact flask, syrup, caffeine timing and start time you intend to race with.</li>
+      <li>Gut tolerance is trainable. Start early and practise on every long run over 4 to 6 weeks.</li>
+      <li>Nothing new in the final fortnight.</li>
+    </ul>
+  </div>
+</details>
+
+<!-- ============ METHOD ============ -->
+<details id="method">
+  <summary>How these numbers are calculated</summary>
+  <div class="details-body method">
+    <p><strong>Sweat rate (heat balance).</strong> Running produces about 1 kcal of heat per kg per km. The calculator subtracts the heat your skin loses to the air (convection and radiation, which depend on air temperature, your speed through the air, wind and your kit) and the heat you breathe out. It adds absorbed sunlight. What is left must be removed by evaporating sweat. In laboratory exercise where all sweat could evaporate, this required evaporation explained about 89 to 93% of the differences in whole-body sweat rate (Gagnon et al. 2013).</p>
+    <p><strong>Humidity.</strong> Sweat evaporates in proportion to the vapour pressure gap between wet skin and the air, which the dew point sets. Humid air limits the maximum evaporation. As your skin gets wetter, more sweat drips off without cooling you, so you sweat more for the same cooling (ISO 7933: efficiency = 1 &minus; w&sup2;/2, where w is skin wettedness). When the cooling you need exceeds what evaporation can deliver, heat builds up in your body and the calculator warns you instead of planning around it.</p>
+    <p><strong>Kit.</strong> Clothing slows the loss of heat and water vapour from the skin. Studies of sports clothing mostly find small or no differences between garments (Di Domenico et al. 2022), so the gaps are kept modest: compared with a singlet, about 10% more sweat in a t-shirt and 30% more in long sleeves and tights at 20&deg;C.</p>
+    <p><strong>Wind.</strong> Your speed through the air is your running speed combined with the wind at running height, averaged over all directions for a loop course. More air movement means more cooling in mild weather.</p>
+    <p><strong>Personal calibration.</strong> Even the best published models miss individuals by about &plusmn;0.4 L/h (Jay et al. 2024). Each stored weigh-in gives the ratio of your measured sweat rate to the model's prediction for that run. The personal factor is the weighted average of those ratios (in log terms), pulled towards 1: the model counts as one run, so a single weigh-in moves the factor halfway. Recent runs count more (half weight after 120 days), and so do runs whose heat stress was similar to today's.</p>
+    <p><strong>Weigh-ins.</strong> Measured sweat = mass lost + fluid drunk &minus; urine passed &minus; water breathed out &minus; the mass of CO<sub>2</sub> breathed out beyond the O<sub>2</sub> breathed in. The last two total about 0.2 g per kcal, so a 1:1 kg-to-litre conversion would overstate sweat by roughly 0.2 L per hour of running.</p>
+    <p><strong>Fluid.</strong> The plan keeps your water deficit at 2 to 3% of body mass. Performance starts to suffer at about 2% (SDA 2020). Your water deficit is smaller than the scale loss, because burning about 0.2 g of fuel per kcal lowers your mass without dehydrating you, so the calculator shows both. Intake is capped at what the gut can empty while running (750 mL/hr unless you choose more) and never exceeds your sweat loss. When the deficit stays under 2% without drinking, the calculator says no plan is needed. In trials of about 1 to 2 hours in warm weather, drinking to thirst performed as well as a set drinking plan, even though thirst-led runners drank half as much (Goulet &amp; Hoffman 2019).</p>
+    <p><strong>Sodium.</strong> Blood sodium is projected with the Nguyen-Kurtz equation: plasma sodium = 1.03 &times; (exchangeable sodium + potassium) / total body water &minus; 23.8. Its average error for post-run blood sodium was about 0.2 mmol/L when runners held or lost body mass, and larger when they gained mass by over-drinking (Baker et al. 2008), and McCubbin (2023) used it to show that sweat sodium replacement is unnecessary in realistic marathon scenarios. It matters when you replace most of your fluid losses for many hours with high sweat sodium. Over-drinking, not sodium loss, is the usual cause of exercise-associated hyponatraemia. Sodium in drinks or gels is still fine for taste, thirst and gut comfort.</p>
+    <p><strong>Carbohydrate.</strong> Nil under 45 min; 15 to 30 g or a mouth rinse for 45 to 75 min; 30 to 60 g/hr up to 150 min; 60 to 90 g/hr beyond, which needs a glucose and fructose blend.</p>
+    <p><strong>Limits.</strong> The model assumes level running and steady weather. It is least certain in the cold (below about 10&deg;C), close to the evaporative limit (hot and humid), and in sun. The sunlight term comes from soldiers walking outdoors (Gonzalez et al. 2012) and has not been tested in runners; in mild weather full sun can almost double the predicted sweat rate. A direct measurement in cyclists found a smaller solar heat gain (Nielsen et al. 1988), and a laboratory study found no change in sweat rate under simulated sun (Otani et al. 2016). Calibrate in the conditions you care about, including sunny runs.</p>
+  </div>
+</details>
+
+<details>
+  <summary>References</summary>
+  <div class="details-body refs">
+    <ol>
+      <li>Baker LB, Lang JA, Kenney WL. Quantitative analysis of serum sodium concentration after prolonged running in the heat. J Appl Physiol 2008;105:91&ndash;99.</li>
+      <li>Barnes KA, Anderson ML, Stofan JR, et al. Normative data for sweating rate, sweat sodium concentration, and sweat sodium loss in athletes: an update and analysis by sport. J Sports Sci 2019;37:2356&ndash;2366.</li>
+      <li>Baker LB. Sweating rate and sweat sodium concentration in athletes: a review of methodology and intra/interindividual variability. Sports Med 2017;47(Suppl 1):111&ndash;128.</li>
+      <li>Gagnon D, Jay O, Kenny GP. The evaporative requirement for heat balance determines whole-body sweat rate during exercise under conditions permitting full evaporation. J Physiol 2013;591:2925&ndash;2935.</li>
+      <li>Cramer MN, Jay O. Partitional calorimetry. J Appl Physiol 2019;126:267&ndash;277.</li>
+      <li>Gonzalez RR, Cheuvront SN, Ely BR, et al. Sweat rate prediction equations for outdoor exercise with transient solar radiation. J Appl Physiol 2012;112:1300&ndash;1310.</li>
+      <li>Jay O, P&eacute;riard JD, Clark B, et al. Whole-body sweat rate prediction: outdoor running and cycling exercise. J Appl Physiol 2024;136:1478&ndash;1487.</li>
+      <li>ISO 7933:2004. Ergonomics of the thermal environment: analytical determination and interpretation of heat stress using calculation of the predicted heat strain.</li>
+      <li>ISO 9920:2007. Ergonomics of the thermal environment: estimation of thermal insulation and water vapour resistance of a clothing ensemble.</li>
+      <li>McCubbin AJ, Allanson BA, Caldwell Odgers JN, et al. Sports Dietitians Australia position statement: nutrition for exercise in hot environments. Int J Sport Nutr Exerc Metab 2020;30:83&ndash;98.</li>
+      <li>McCubbin AJ. Modelling sodium requirements of athletes across a variety of exercise scenarios: identifying when to test and target, or season to taste. Eur J Sport Sci 2023;23:992&ndash;1000.</li>
+      <li>Goulet EDB, Hoffman MD. Impact of ad libitum versus programmed drinking on endurance performance: a systematic review with meta-analysis. Sports Med 2019;49:221&ndash;232.</li>
+      <li>Edelman IS, Leibman J, O'Meara MP, Birkenfeld LW. Interrelations between serum sodium concentration, serum osmolarity and total exchangeable sodium, total exchangeable potassium and total body water. J Clin Invest 1958;37:1236&ndash;1256.</li>
+      <li>Nguyen MK, Kurtz I. Determinants of plasma water sodium concentration as reflected in the Edelman equation: role of osmotic and Gibbs-Donnan equilibrium. Am J Physiol Renal Physiol 2004;286:F828&ndash;F837.</li>
+      <li>Mitchell D. Convective heat transfer from man and other animals. In: Monteith JL, Mount LE, eds. Heat loss from animals and man. London: Butterworths; 1974 (hc = 8.3 v<sup>0.6</sup>).</li>
+      <li>Fanger PO. Thermal comfort. Copenhagen: Danish Technical Press; 1970 (respiratory heat loss).</li>
+      <li>Margaria R, Cerretelli P, Aghemo P, Sassi G. Energy cost of running. J Appl Physiol 1963;18:367&ndash;370.</li>
+      <li>Di Domenico I, Hoffmann SM, Collins PK, et al. The role of sports clothing in thermoregulation, comfort, and performance during exercise in the heat: a narrative review. Sports Med Open 2022;8:58.</li>
+      <li>Nielsen B, Kassow K, Aschengreen FE. Heat balance during exercise in the sun. Eur J Appl Physiol 1988;58:189&ndash;196.</li>
+      <li>Otani H, Kaya M, Tamaki A, Watson P, Maughan RJ. Effects of solar radiation on endurance exercise capacity in a hot environment. Eur J Appl Physiol 2016;116:769&ndash;779.</li>
+    </ol>
+  </div>
+</details>
+
+<footer>
+  <p>Estimates only. Individual sweat rate and sweat sodium vary widely and are best established by direct measurement. This tool is general information for healthy adults, not medical advice, and is not appropriate for anyone with cardiac, renal or endocrine disease, or taking diuretics, SGLT2 inhibitors or other medicines affecting fluid and electrolyte balance.</p>
+  <p>Your inputs stay in this browser. Calibration records are encrypted here before they are sent to your own private GitHub repository. Nothing else is sent anywhere.</p>
+  <p id="verLine">Run intake</p>
+</footer>
+</div>
+
+<!-- ============ DIALOGS ============ -->
+<dialog id="dlgCreate" aria-labelledby="dlgCreateTitle">
+  <form id="createForm" autocomplete="off">
+    <h2 id="dlgCreateTitle">Set up a new store</h2>
+    <p class="hint">Use a fine-grained token that can reach only your private calibration repository, with Contents set to Read and write. Classic tokens are refused because they reach every repository you have.</p>
+    <label for="cToken">GitHub token</label>
+    <input type="password" id="cToken" required autocomplete="off" spellcheck="false" placeholder="github_pat_...">
+    <label for="cRepo" class="mt8">Private repository (owner/name)</label>
+    <input type="text" id="cRepo" required autocomplete="off" spellcheck="false" placeholder="owner/repository">
+    <label for="cPath" class="mt8">File name</label>
+    <input type="text" id="cPath" required autocomplete="off" spellcheck="false" value="calibration.enc.json">
+    <label for="cPass" class="mt8">Passphrase (at least 12 characters)</label>
+    <input type="password" id="cPass" required minlength="12" autocomplete="new-password">
+    <label for="cPass2" class="mt8">Passphrase again</label>
+    <input type="password" id="cPass2" required minlength="12" autocomplete="new-password">
+    <p class="hint">Four or more random words work well. There is no way to recover the records without it.</p>
+    <label class="check"><input type="checkbox" id="cStay"> Stay unlocked on this device</label>
+    <p class="err" id="createErr" role="alert"></p>
+    <div class="row-btns">
+      <button class="btn" type="submit">Create</button>
+      <button class="btn sec" type="button" data-close>Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgConnect" aria-labelledby="dlgConnectTitle">
+  <form id="connectForm" autocomplete="off">
+    <h2 id="dlgConnectTitle">Connect with an access key</h2>
+    <label for="kKey">Access key</label>
+    <textarea id="kKey" rows="3" required spellcheck="false" placeholder="RIK1...."></textarea>
+    <label for="kPass" class="mt8">Passphrase</label>
+    <input type="password" id="kPass" required minlength="12" autocomplete="current-password">
+    <label class="check"><input type="checkbox" id="kStay"> Stay unlocked on this device</label>
+    <p class="err" id="connectErr" role="alert"></p>
+    <div class="row-btns">
+      <button class="btn" type="submit">Connect</button>
+      <button class="btn sec" type="button" data-close>Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgKey" aria-labelledby="dlgKeyTitle">
+  <div>
+    <h2 id="dlgKeyTitle">Your access key</h2>
+    <p class="hint">Save this key in your password manager, together with your passphrase. On another device, choose "I have an access key" and paste it. The key is encrypted: it is useless without the passphrase.</p>
+    <textarea id="keyOut" rows="4" readonly spellcheck="false"></textarea>
+    <p class="hint" id="keyMsg" role="status"></p>
+    <div class="row-btns">
+      <button class="btn" type="button" id="btnCopyKey">Copy key</button>
+      <button class="btn sec" type="button" data-close>Done</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dlgToken" aria-labelledby="dlgTokenTitle">
+  <form id="tokenForm" autocomplete="off">
+    <h2 id="dlgTokenTitle">Replace token</h2>
+    <p class="hint">Use this before your token expires, or straight away if it may have been exposed. Make the new fine-grained token first (only your calibration repository, Contents: Read and write). Afterwards, delete the old token on GitHub.</p>
+    <label for="tNew">New GitHub token</label>
+    <input type="password" id="tNew" required autocomplete="off" spellcheck="false" placeholder="github_pat_...">
+    <label for="tPass" class="mt8">Passphrase</label>
+    <input type="password" id="tPass" required minlength="12" autocomplete="current-password">
+    <p class="err" id="tokenErr" role="alert"></p>
+    <div class="row-btns">
+      <button class="btn" type="submit">Replace</button>
+      <button class="btn sec" type="button" data-close>Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgPass" aria-labelledby="dlgPassTitle">
+  <form id="passForm" autocomplete="off">
+    <h2 id="dlgPassTitle">Change passphrase</h2>
+    <p class="hint">Your records are re-encrypted with the new passphrase and you get a new access key. Old access keys stop working for the records.</p>
+    <label for="pNew">New passphrase (at least 12 characters)</label>
+    <input type="password" id="pNew" required minlength="12" autocomplete="new-password">
+    <label for="pNew2" class="mt8">New passphrase again</label>
+    <input type="password" id="pNew2" required minlength="12" autocomplete="new-password">
+    <p class="err" id="passErr" role="alert"></p>
+    <div class="row-btns">
+      <button class="btn" type="submit">Change</button>
+      <button class="btn sec" type="button" data-close>Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgConfirm" aria-labelledby="dlgConfirmTitle">
+  <form method="dialog">
+    <h2 id="dlgConfirmTitle">Are you sure?</h2>
+    <p id="confirmText" class="hint"></p>
+    <div class="row-btns">
+      <button class="btn danger-fill" value="yes">Yes</button>
+      <button class="btn sec" value="no">Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgRun" aria-labelledby="dlgRunTitle">
+  <form id="runForm" autocomplete="off">
+    <h2 id="dlgRunTitle">Add a weigh-in</h2>
+    <p class="hint">Weigh yourself undressed before and after the run, after going to the toilet, and towel off first. Use the same scale each time.</p>
+    <div class="grid g2">
+      <div><label for="rDate">Date</label><input type="date" id="rDate" required></div>
+      <div><label for="rDist">Distance (km)</label><input type="number" id="rDist" required min="0.5" max="300" step="0.01" inputmode="decimal"></div>
+      <div><label for="rTime">Time (h:mm:ss or mm:ss)</label><input type="text" id="rTime" required pattern="^\d{1,2}(:\d{1,2}){1,2}$" placeholder="1:20:00" inputmode="numeric"></div>
+      <div><label for="rTemp">Average air temperature (&deg;C)</label><input type="number" id="rTemp" required min="-20" max="50" step="0.5" inputmode="decimal"></div>
+      <div>
+        <label for="rHumMode">Humidity as</label>
+        <select id="rHumMode"><option value="dp">Dew point (&deg;C)</option><option value="rh">Relative humidity (%)</option></select>
+      </div>
+      <div><label for="rHum">Humidity value</label><input type="number" id="rHum" required min="-30" max="100" step="0.5" inputmode="decimal"></div>
+      <div>
+        <label for="rSun">Sun</label>
+        <select id="rSun"><option value="0">None</option><option value="1">Some</option><option value="2">Full</option></select>
+      </div>
+      <div><label for="rWind">Wind (km/h, optional)</label><input type="number" id="rWind" min="0" max="150" step="1" inputmode="decimal"></div>
+      <div>
+        <label for="rKit">Kit</label>
+        <select id="rKit"><option value="light">Singlet or crop, shorts</option><option value="tee">T-shirt, shorts</option><option value="long">Long sleeves, tights</option></select>
+      </div>
+      <div><label for="rPre">Weight before (kg, optional)</label><input type="number" id="rPre" min="30" max="250" step="0.1" inputmode="decimal"></div>
+      <div><label for="rLost">Weight lost (kg)</label><input type="number" id="rLost" required min="-5" max="10" step="0.05" inputmode="decimal"></div>
+      <div><label for="rFluid">Fluid drunk during the run (mL)</label><input type="number" id="rFluid" min="0" max="10000" step="10" value="0" inputmode="numeric"></div>
+      <div><label for="rUrine">Urine passed during the run (mL, optional)</label><input type="number" id="rUrine" min="0" max="3000" step="10" inputmode="numeric"></div>
+      <div><label for="rNote">Note (optional)</label><input type="text" id="rNote" maxlength="200"></div>
+    </div>
+    <label class="check"><input type="checkbox" id="rExclude"> Leave this run out of the calibration</label>
+    <p class="hint" id="rPreview" role="status">&ndash;</p>
+    <p class="err" id="runErr" role="alert"></p>
+    <div class="row-btns">
+      <button class="btn" type="submit">Save</button>
+      <button class="btn sec" type="button" data-close>Cancel</button>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>

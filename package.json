@@ -1,0 +1,10 @@
+{
+  "name": "run-intake",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sweat, fluid, carbohydrate and sodium planner for distance running. Static site, no dependencies.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}

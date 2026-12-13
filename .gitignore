@@ -1,0 +1,11 @@
+node_modules/
+.DS_Store
+*.log
+test-results/
+playwright-report/
+# never commit tokens, access keys or exported data
+*.env
+.env*
+*access-key*
+calibration*.json
+!tests/**
